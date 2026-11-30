@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Library Data Analytics Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#F5F7FA;color:#243447;font-size:14px;line-height:1.6}
+.shell{display:flex;min-height:100vh}
+/* Sidebar */
+.sidebar{width:230px;min-width:230px;background:#1F4E79;color:#fff;display:flex;flex-direction:column;padding:0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-brand{padding:22px 18px 14px;border-bottom:1px solid rgba(255,255,255,.15)}
+.sidebar-brand h2{font-size:1.05rem;font-weight:700;color:#fff;line-height:1.3}
+.sidebar-brand p{font-size:.72rem;color:#A0C4D8;margin-top:4px}
+.nav-section{padding:16px 14px 6px;font-size:.68rem;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.4)}
+.nav-btn{display:block;width:100%;text-align:left;background:none;border:none;color:rgba(255,255,255,.8);padding:10px 16px;cursor:pointer;font-size:.82rem;border-radius:6px;margin:1px 6px;width:calc(100% - 12px);transition:background .15s}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-btn.active{background:#00A6A6;color:#fff;font-weight:600}
+.sidebar-note{padding:12px 14px 18px;font-size:.68rem;color:rgba(255,255,255,.4);margin-top:auto;border-top:1px solid rgba(255,255,255,.1);line-height:1.5}
+/* Main */
+.main{flex:1;padding:28px 32px;overflow:auto}
+.page{display:none}.page.active{display:block}
+.page-title{font-size:1.35rem;font-weight:700;color:#1F4E79;margin-bottom:20px;border-left:4px solid #00A6A6;padding-left:12px}
+/* KPI */
+.kpi-grid{display:grid;gap:14px;margin-bottom:22px}
+.kpi-6{grid-template-columns:repeat(6,1fr)}
+.kpi-3{grid-template-columns:repeat(3,1fr)}
+.kpi-card{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:14px 16px}
+.kpi-label{font-size:.7rem;color:#57606a;margin-bottom:4px;text-transform:uppercase;letter-spacing:.04em}
+.kpi-value{font-size:1.5rem;font-weight:700;color:#1F4E79;white-space:nowrap}
+/* Charts */
+.chart-grid{display:grid;gap:18px;margin-bottom:18px}
+.g2{grid-template-columns:1fr 1fr}
+.g1{grid-template-columns:1fr}
+.chart-card{background:#fff;border:1px solid #E2E8F0;border-radius:8px;padding:16px}
+.chart-title{font-size:.85rem;font-weight:600;color:#243447;margin-bottom:8px}
+.chart-box{width:100%;height:280px}
+.chart-box-lg{width:100%;height:360px}
+.chart-box-sm{width:100%;height:220px}
+/* Divider */
+.divider{border:none;border-top:1px solid #E2E8F0;margin:16px 0}
+/* Table */
+.tbl-wrap{overflow-x:auto;border-radius:6px;border:1px solid #E2E8F0}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead th{background:#1F4E79;color:#fff;padding:9px 12px;text-align:left;white-space:nowrap;font-weight:600}
+tbody tr:nth-child(even){background:#f7f8fa}
+tbody tr:hover{background:#e8f4f8}
+tbody td{padding:7px 12px;border-bottom:1px solid #E2E8F0;white-space:nowrap}
+/* Badge */
+.badge{display:inline-block;padding:2px 8px;border-radius:12px;font-size:.7rem;font-weight:600}
+.b-ret{background:#d4edda;color:#1a6b35}
+.b-ov{background:#ffe5cc;color:#8b4000}
+.b-lost{background:#fdd;color:#8b0000}
+.b-co{background:#cce5ff;color:#004085}
+.b-no{background:#ffe5cc;color:#8b4000}
+.b-yes{background:#d4edda;color:#1a6b35}
+/* footer */
+footer{text-align:center;padding:16px 0 10px;font-size:11px;color:#57606a;border-top:1px solid #E2E8F0;margin-top:24px}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ─── SIDEBAR ─── -->
+<nav class="sidebar">
+  <div class="sidebar-brand">
+    <h2>&#128218; Library Analytics</h2>
+    <p>1,500 transactions<br>Jan 2024 &#8211; Nov 2026</p>
+  </div>
+  <div class="nav-section">Navigation</div>
+  <button class="nav-btn active" data-page="overview">&#128202; Library Overview</button>
+  <button class="nav-btn" data-page="books">&#128214; Book Popularity</button>
+  <button class="nav-btn" data-page="trends">&#128200; Borrowing Trends</button>
+  <button class="nav-btn" data-page="fines">&#9888;&#65039; Overdue &amp; Fines</button>
+  <button class="nav-btn" data-page="branch">&#127970; Branch Performance</button>
+  <button class="nav-btn" data-page="members">&#128101; Member Behaviour</button>
+  <div class="sidebar-note">&#9888; 2026 is a partial year (through Nov 20). Do not compare directly with full years. Member PII has been redacted.</div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<main class="main">
+
+<!-- PAGE 1: OVERVIEW -->
+<div class="page active" id="overview">
+  <div class="page-title">&#128202; Library Overview</div>
+  <div class="kpi-grid kpi-6">
+    <div class="kpi-card"><div class="kpi-label">Total Borrowings</div><div class="kpi-value">1,500</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unique Books</div><div class="kpi-value">50</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unique Members</div><div class="kpi-value">343</div></div>
+    <div class="kpi-card"><div class="kpi-label">Checked Out</div><div class="kpi-value">16</div></div>
+    <div class="kpi-card"><div class="kpi-label">Overdue</div><div class="kpi-value" style="color:#ED7D31">36</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Fines</div><div class="kpi-value">$2,704.68</div></div>
+  </div>
+  <hr class="divider">
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Loan Status Distribution</div><div class="chart-box" id="c-loan-donut"></div></div>
+    <div class="chart-card"><div class="chart-title">Monthly Borrowings</div><div class="chart-box" id="c-monthly"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Branch</div><div class="chart-box" id="c-branch"></div></div>
+    <div class="chart-card"><div class="chart-title">Genre Demand</div><div class="chart-box" id="c-genre"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Checkout Channel</div><div class="chart-box" id="c-channel"></div></div>
+    <div class="chart-card">
+      <div class="chart-title">Quick Stats</div>
+      <table><thead><tr><th>Metric</th><th>Value</th></tr></thead><tbody>
+        <tr><td>Unique Authors</td><td>48</td></tr>
+        <tr><td>Branches</td><td>5</td></tr>
+        <tr><td>Avg Member Rating</td><td>2.90 / 5</td></tr>
+        <tr><td>Total Renewals</td><td>505</td></tr>
+        <tr><td>Paid Fines</td><td>$1,161.50</td></tr>
+        <tr><td>Unpaid Fines</td><td>$1,543.18</td></tr>
+        <tr><td>Lost Transactions</td><td>19</td></tr>
+        <tr><td>Returned Books</td><td>1,429</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE 2: BOOK POPULARITY -->
+<div class="page" id="books">
+  <div class="page-title">&#128214; Book Popularity</div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Top 10 Book Titles</div><div class="chart-box-lg" id="c-top10"></div></div>
+    <div class="chart-card"><div class="chart-title">Top 10 Authors</div><div class="chart-box-lg" id="c-top-auth"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Genre</div><div class="chart-box" id="c-genre-pop"></div></div>
+    <div class="chart-card"><div class="chart-title">Bottom 10 Book Titles</div><div class="chart-box" id="c-bot10"></div></div>
+  </div>
+  <div class="chart-grid g1">
+    <div class="chart-card"><div class="chart-title">Renewals by Book Title (Top 15)</div><div class="chart-box-lg" id="c-renewals"></div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title" style="margin-bottom:12px">Book Title Detail Table (Top 20)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>Borrowings</th><th>Copies</th><th>Renewals</th><th>Avg Rating</th><th>Per Copy</th></tr></thead>
+      <tbody id="book-tbl"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PAGE 3: BORROWING TRENDS -->
+<div class="page" id="trends">
+  <div class="page-title">&#128200; Borrowing Trends</div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Month</div><div class="chart-box" id="c-trend-m"></div></div>
+    <div class="chart-card"><div class="chart-title">Borrowings by Year</div><div class="chart-box" id="c-trend-y"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Day of Week</div><div class="chart-box" id="c-weekday"></div></div>
+    <div class="chart-card"><div class="chart-title">Checkout Channel Split</div><div class="chart-box" id="c-channel2"></div></div>
+  </div>
+</div>
+
+<!-- PAGE 4: OVERDUE & FINES -->
+<div class="page" id="fines">
+  <div class="page-title">&#9888;&#65039; Overdue &amp; Fines</div>
+  <div class="kpi-grid kpi-3">
+    <div class="kpi-card"><div class="kpi-label">Total Fine Amount</div><div class="kpi-value">$2,704.68</div></div>
+    <div class="kpi-card"><div class="kpi-label">Paid Fine Amount</div><div class="kpi-value" style="color:#1a6b35">$1,161.50</div></div>
+    <div class="kpi-card"><div class="kpi-label">Unpaid Fine Amount</div><div class="kpi-value" style="color:#ED7D31">$1,543.18</div></div>
+  </div>
+  <hr class="divider">
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Loan Status Distribution</div><div class="chart-box" id="c-status-bar"></div></div>
+    <div class="chart-card"><div class="chart-title">Overdue Transactions by Branch</div><div class="chart-box" id="c-ov-branch"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Fine Amount by Month</div><div class="chart-box" id="c-fine-m"></div></div>
+    <div class="chart-card"><div class="chart-title">Fine Paid Distribution</div><div class="chart-box" id="c-fine-paid"></div></div>
+  </div>
+  <div class="chart-grid g1">
+    <div class="chart-card"><div class="chart-title">Days Overdue Distribution</div><div class="chart-box" id="c-ov-hist"></div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title" style="margin-bottom:12px">Fine Detail Table (Top 20 by Amount)</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Transaction ID</th><th>Checkout Date</th><th>Status</th><th>Branch</th><th>Book Title</th><th>Days Overdue</th><th>Fine (USD)</th><th>Paid</th></tr></thead>
+      <tbody id="fine-tbl"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PAGE 5: BRANCH PERFORMANCE -->
+<div class="page" id="branch">
+  <div class="page-title">&#127970; Branch Performance</div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Branch</div><div class="chart-box" id="c-br-borrow"></div></div>
+    <div class="chart-card"><div class="chart-title">Fine Amount by Branch</div><div class="chart-box" id="c-br-fines"></div></div>
+  </div>
+  <div class="chart-grid g1">
+    <div class="chart-card"><div class="chart-title">Genre Demand by Branch (Stacked)</div><div class="chart-box-lg" id="c-genre-stack"></div></div>
+  </div>
+  <div class="chart-grid g1">
+    <div class="chart-card"><div class="chart-title">Loan Status by Branch (Stacked)</div><div class="chart-box" id="c-status-stack"></div></div>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title" style="margin-bottom:12px">Branch Comparison Matrix</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Branch</th><th>Borrowings</th><th>Unique Books</th><th>Members</th><th>Total Fines ($)</th><th>Avg Days Borrowed</th><th>Overdue</th></tr></thead>
+      <tbody id="branch-tbl"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- PAGE 6: MEMBER BEHAVIOUR -->
+<div class="page" id="members">
+  <div class="page-title">&#128101; Member Behaviour</div>
+  <div class="kpi-grid kpi-3">
+    <div class="kpi-card"><div class="kpi-label">Unique Members</div><div class="kpi-value">343</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Member Rating</div><div class="kpi-value">2.90 / 5</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total Renewals</div><div class="kpi-value">505</div></div>
+  </div>
+  <hr class="divider">
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Membership Tier</div><div class="chart-box" id="c-tier-bar"></div></div>
+    <div class="chart-card"><div class="chart-title">Borrowings by Member Age Group</div><div class="chart-box" id="c-age"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Member Rating Distribution</div><div class="chart-box" id="c-rating"></div></div>
+    <div class="chart-card"><div class="chart-title">Membership Tier Distribution</div><div class="chart-box" id="c-tier-donut"></div></div>
+  </div>
+  <div class="chart-grid g2">
+    <div class="chart-card"><div class="chart-title">Borrowings by Member Gender</div><div class="chart-box-sm" id="c-gender"></div></div>
+    <div class="chart-card">
+      <div class="chart-title">Member Insights</div>
+      <table><thead><tr><th>Insight</th><th>Value</th></tr></thead><tbody>
+        <tr><td>Standard Members</td><td>695 (46.3%)</td></tr>
+        <tr><td>Student Members</td><td>378 (25.2%)</td></tr>
+        <tr><td>Premium Members</td><td>180 (12.0%)</td></tr>
+        <tr><td>Senior Members</td><td>144 (9.6%)</td></tr>
+        <tr><td>Faculty Members</td><td>103 (6.9%)</td></tr>
+        <tr><td>Rating &#8805; 4&#9733;</td><td>495 transactions</td></tr>
+        <tr><td>Member PII</td><td>Redacted (names &amp; emails hidden)</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+</div>
+
+<footer>Made with IBM Bob &nbsp;|&nbsp; Library Data Analytics Dashboard &nbsp;|&nbsp; Data: Jan 2024 &#8211; Nov 2026</footer>
+</main>
+</div>
+
+<script>
+// ════════════════════════════════════
+// DATA (pre-computed from Excel)
+// ════════════════════════════════════
+var D = {
+  loan_status:[{n:"Returned",v:1429},{n:"Overdue",v:36},{n:"Lost",v:19},{n:"Checked Out",v:16}],
+  monthly_lbl:["Jan 2024","Feb 2024","Mar 2024","Apr 2024","May 2024","Jun 2024","Jul 2024","Aug 2024","Sep 2024","Oct 2024","Nov 2024","Dec 2024","Jan 2025","Feb 2025","Mar 2025","Apr 2025","May 2025","Jun 2025","Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026","Nov 2026"],
+  monthly_val:[47,40,36,50,43,48,47,45,44,45,51,46,47,42,31,48,41,32,38,39,44,56,46,42,34,46,47,41,50,43,36,42,42,46,25],
+  branch_lbl:["Central Main","Northside Community","Westend Tech & Media","Eastside Family","University Academic"],
+  branch_val:[582,316,278,198,126],
+  genre_lbl:["Fiction","Sci-Fi","Technology","Self-Help","Fantasy","Non-Fiction","Science","Biography","Thriller","Business","Finance"],
+  genre_val:[548,168,155,123,111,89,67,67,59,57,56],
+  channel:[{n:"Self-Service Kiosk",v:681},{n:"Circulation Desk",v:489},{n:"Mobile App / Digital",v:254},{n:"Interlibrary Loan",v:76}],
+  top10_lbl:["The Subtle Art…","Atomic Habits","The Three-Body Problem","Project Hail Mary","Pride and Prejudice","The Pragmatic Programmer","Dune","Where the Crawdads Sing","Clean Code","The Midnight Library"],
+  top10_val:[41,42,42,43,44,44,44,46,47,48],
+  auth_lbl:["Cixin Liu","Andy Weir","Frank Herbert","Jane Austen","A. Hunt & D. Thomas","Delia Owens","Robert C. Martin","Matt Haig","Madeline Miller","Haruki Murakami"],
+  auth_val:[42,43,44,44,44,46,47,48,53,72],
+  bot10_lbl:["The Intelligent Investor","Cosmos","Gone Girl","The Silent Patient","Thinking, Fast and Slow","El laberinto…","Good to Great","The Lean Startup","The Name of the Wind","Rich Dad Poor Dad"],
+  bot10_val:[19,18,18,17,17,16,15,14,14,12],
+  ren_lbl:["Le Petit Prince","Norwegian Wood","Brave New World","The Catcher in the Rye","To Kill a Mockingbird","Where the Crawdads Sing","Normal People","The Pragmatic Programmer","The Three-Body Problem","Kafka on the Shore","Clean Code","Project Hail Mary","Dune","The Midnight Library","Deep Work"],
+  ren_val:[12,12,14,14,14,15,15,16,16,16,17,17,18,19,20],
+  yearly_lbl:["2024","2025","2026"], yearly_val:[542,506,452],
+  weekday_lbl:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],
+  weekday_val:[220,182,243,196,229,200,230],
+  ov_br_lbl:["Northside Community","Central Main","Westend Tech & Media","Eastside Family","University Academic"],
+  ov_br_val:[12,9,9,4,2],
+  fine_m_lbl:["Jan 2024","Feb 2024","Mar 2024","Apr 2024","May 2024","Jun 2024","Jul 2024","Aug 2024","Sep 2024","Oct 2024","Nov 2024","Dec 2024","Jan 2025","Feb 2025","Mar 2025","Apr 2025","May 2025","Jun 2025","Jul 2025","Aug 2025","Sep 2025","Oct 2025","Nov 2025","Dec 2025","Jan 2026","Feb 2026","Mar 2026","Apr 2026","May 2026","Jun 2026","Jul 2026","Aug 2026","Sep 2026","Oct 2026","Nov 2026"],
+  fine_m_val:[82.75,61.25,61.24,156.23,98.48,66.75,47.24,14,77.25,127.24,123.99,87.24,113.48,98.94,98.99,25.5,57.25,95.25,63.25,101.19,48.5,48.25,49.25,45,53.5,55.5,165.98,85.48,103.99,107.24,52.49,85.99,77.25,63.25,5.5],
+  fine_paid:[{n:"N/A (no fine)",v:1178},{n:"Paid",v:235},{n:"Unpaid",v:87}],
+  ov_hist_lbl:["0-10","10-20","20-30","30-50","50-100","100-200","200-400","400-600","600-800","800-1000"],
+  ov_hist_val:[125,125,77,3,4,6,10,9,8,8],
+  br_perf:[["Central Main Library",582,50,289,819.41,26.7,9],["Eastside Family Library",198,49,151,315.50,30.5,4],["Northside Community Branch",316,50,211,750.66,49.1,12],["University Academic Annex",126,45,100,186.74,30.1,2],["Westend Tech & Media Hub",278,50,174,632.37,47.3,9]],
+  gs_br:["Central Main","Eastside Family","Northside Community","University Academic","Westend Tech"],
+  gs_genres:["Biography","Business","Fantasy","Fiction","Finance","Non-Fiction","Science","Sci-Fi","Self-Help","Technology","Thriller"],
+  gs_data:{"Biography":[27,11,12,5,12],"Business":[20,9,11,3,14],"Fantasy":[42,13,20,13,23],"Fiction":[225,83,109,42,89],"Finance":[26,7,9,6,8],"Non-Fiction":[31,8,24,5,21],"Science":[20,13,18,3,13],"Sci-Fi":[60,22,44,14,28],"Self-Help":[41,13,31,11,27],"Technology":[62,16,32,16,29],"Thriller":[28,3,6,8,14]},
+  ss_br:["Central Main","Eastside Family","Northside Community","University Academic","Westend Tech"],
+  ss_st:["Checked Out","Lost","Overdue","Returned"],
+  ss_data:{"Checked Out":[9,2,3,1,1],"Lost":[4,2,6,2,5],"Overdue":[9,4,12,2,9],"Returned":[560,190,295,121,263]},
+  tier_lbl:["Standard","Student","Premium","Senior","Faculty"],
+  tier_val:[695,378,180,144,103],
+  tier_donut:[{n:"Standard",v:695},{n:"Student",v:378},{n:"Premium",v:180},{n:"Senior",v:144},{n:"Faculty",v:103}],
+  age_lbl:["Under 18","18-25","26-35","36-50","51+"],
+  age_val:[0,518,203,317,462],
+  rating_lbl:["2","3","4","5"], rating_val:[932,73,211,284],
+  gender_lbl:["Male","Female","Non-Binary"], gender_val:[767,688,45],
+  book_tbl:[["The Midnight Library","Matt Haig","Fiction",48,5,19,3.10,9.6],["Clean Code","Robert C. Martin","Technology",47,5,17,2.57,9.4],["Where the Crawdads Sing","Delia Owens","Fiction",46,5,15,2.98,9.2],["Pride and Prejudice","Jane Austen","Fiction",44,5,12,2.73,8.8],["The Pragmatic Programmer","A. Hunt & D. Thomas","Technology",44,5,16,2.93,8.8],["Dune","Frank Herbert","Science Fiction",44,5,18,3.16,8.8],["Project Hail Mary","Andy Weir","Science Fiction",43,5,17,3.12,8.6],["Atomic Habits","James Clear","Self-Help",42,5,10,2.81,8.4],["The Three-Body Problem","Cixin Liu","Science Fiction",42,5,16,2.93,8.4],["The Subtle Art…","Mark Manson","Self-Help",41,5,8,2.90,8.2],["L'Étranger","Albert Camus","Fiction",40,5,9,3.02,8.0],["Deep Work","Cal Newport","Self-Help",40,5,20,2.70,8.0],["Brave New World","Aldous Huxley","Science Fiction",39,5,14,2.74,7.8],["The Catcher in the Rye","J.D. Salinger","Fiction",39,5,14,2.82,7.8],["To Kill a Mockingbird","Harper Lee","Fiction",38,5,14,2.74,7.6],["Designing Data-Intensive App.","Martin Kleppmann","Technology",38,5,11,3.18,7.6],["Kafka on the Shore","Haruki Murakami","Fiction",37,5,16,3.14,7.4],["1984","George Orwell","Fiction",35,5,7,3.14,7.0],["Norwegian Wood","Haruki Murakami","Fiction",35,5,12,2.89,7.0],["Sapiens","Yuval Noah Harari","Non-Fiction",33,5,10,2.73,6.6]],
+  fine_tbl:[["TXN-20240163","2024-04-24","Lost","Westend Tech","Python for Data Analysis",934,74.99,"No"],["TXN-20240421","2024-10-16","Overdue","Northside Community","Python for Data Analysis",752,69.99,"No"],["TXN-20241147","2026-03-09","Lost","Northside Community","Designing Data-Intensive Applications",250,64.99,"No"],["TXN-20240460","2024-11-07","Lost","Northside Community","Designing Data-Intensive Applications",730,64.99,"No"],["TXN-20240616","2025-02-20","Overdue","University Academic","Clean Code",632,49.99,"No"],["TXN-20241354","2026-08-05","Overdue","Central Main","The Pragmatic Programmer",101,49.99,"No"],["TXN-20240181","2024-05-04","Overdue","Westend Tech","The Pragmatic Programmer",910,49.99,"No"],["TXN-20240513","2024-12-13","Overdue","Eastside Family","Steve Jobs",701,35.00,"No"],["TXN-20240847","2025-08-19","Overdue","Central Main","Steve Jobs",445,35.00,"No"],["TXN-20240635","2025-03-04","Lost","Northside Community","Project Hail Mary",597,33.99,"No"],["TXN-20240755","2025-06-05","Lost","Northside Community","Deep Work",527,33.00,"No"],["TXN-20240657","2025-03-25","Lost","Eastside Family","Atomic Habits",599,32.00,"No"],["TXN-20240848","2025-08-19","Lost","Westend Tech","The Silent Patient",452,31.99,"No"],["TXN-20241392","2026-09-04","Lost","University Academic","Where the Crawdads Sing",55,31.00,"No"],["TXN-20240130","2024-04-03","Lost","Northside Community","Where the Crawdads Sing",948,31.00,"No"],["TXN-20241268","2026-06-04","Overdue","Northside Community","Good to Great",156,29.99,"No"],["TXN-20240088","2024-03-01","Overdue","Northside Community","Project Hail Mary",974,28.99,"No"],["TXN-20241142","2026-03-07","Lost","Central Main","The Gene",236,27.00,"No"],["TXN-20241280","2026-06-09","Overdue","Eastside Family","Atomic Habits",158,27.00,"No"],["TXN-20240577","2025-01-23","Overdue","Central Main","Zero to One",653,27.00,"No"]]
+};
+
+// ════════════════════════════════════
+// PALETTE
+// ════════════════════════════════════
+var P=["#1F4E79","#00A6A6","#5B9BD5","#70AD47","#ED7D31","#8064A2","#A5A5A5","#B8CCE4","#92D050","#F4B942","#C00000"];
+var TXT="#243447", BORD="#E2E8F0", BG_C="#F5F7FA";
+
+// ════════════════════════════════════
+// SVG HELPERS
+// ════════════════════════════════════
+function el(tag,attrs,txt){
+  var e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(var k in attrs) e.setAttribute(k,attrs[k]);
+  if(txt!==undefined) e.textContent=txt;
+  return e;
+}
+function clear(id){var c=document.getElementById(id);c.innerHTML="";return c;}
+
+function hbar(id,labels,values,clr,ml){
+  ml=ml||160;
+  var c=clear(id), W=c.clientWidth||520, H=c.clientHeight||280;
+  var mr=50,mt=14,mb=24,cw=W-ml-mr,ch=H-mt-mb,n=labels.length;
+  var bh=Math.min(26,Math.max(8,(ch-n*4)/n)), totalH=n*(bh+4);
+  var startY=mt+(ch-totalH)/2;
+  var maxV=Math.max.apply(null,values)*1.08||1;
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H});
+  for(var i=0;i<=4;i++){var x=ml+i/4*cw;svg.appendChild(el("line",{x1:x,y1:mt,x2:x,y2:mt+ch,stroke:BORD,"stroke-width":"1"}));svg.appendChild(el("text",{x:x,y:mt+ch+14,"text-anchor":"middle","font-size":"10","fill":"#999"},String(Math.round(maxV*i/4))));}
+  for(var i=0;i<n;i++){
+    var y=startY+i*(bh+4);
+    var bw=Math.max(2,values[i]/maxV*cw);
+    var fc=Array.isArray(clr)?clr[i%clr.length]:clr;
+    svg.appendChild(el("rect",{x:ml,y:y,width:bw,height:bh,fill:fc,rx:"3"}));
+    var lbl=labels[i]; if(lbl.length>24)lbl=lbl.slice(0,22)+"…";
+    svg.appendChild(el("text",{x:ml-6,y:y+bh/2+4,"text-anchor":"end","font-size":"10","fill":TXT},lbl));
+    svg.appendChild(el("text",{x:ml+bw+5,y:y+bh/2+4,"font-size":"10","fill":TXT},String(values[i])));
+  }
+  c.appendChild(svg);
+}
+
+function vbar(id,labels,values,clr,opts){
+  opts=opts||{};
+  var c=clear(id), W=c.clientWidth||520, H=c.clientHeight||280;
+  var ml=opts.ml||46,mr=10,mt=20,mb=opts.mb||65;
+  var cw=W-ml-mr,ch=H-mt-mb,n=labels.length;
+  var bw=Math.min(60,Math.max(10,cw/n*0.6));
+  var total=bw*n, gap=n>1?(cw-total)/(n-1):0;
+  var maxV=Math.max.apply(null,values)*1.1||1;
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H});
+  for(var i=0;i<=4;i++){var y=mt+ch-i/4*ch;svg.appendChild(el("line",{x1:ml,y1:y,x2:ml+cw,y2:y,stroke:BORD,"stroke-width":"1"}));svg.appendChild(el("text",{x:ml-4,y:y+4,"text-anchor":"end","font-size":"10","fill":"#999"},String(Math.round(maxV*i/4))));}
+  for(var i=0;i<n;i++){
+    var x=ml+i*(bw+gap);
+    var bh=Math.max(1,values[i]/maxV*ch);
+    var y=mt+ch-bh;
+    var fc=Array.isArray(clr)?clr[i%clr.length]:clr;
+    svg.appendChild(el("rect",{x:x,y:y,width:bw,height:bh,fill:fc,rx:"3"}));
+    var lbl=labels[i]; if(lbl.length>10)lbl=lbl.slice(0,9)+"…";
+    var t=el("text",{x:x+bw/2,y:mt+ch+16,"text-anchor":"middle","font-size":"10","fill":TXT,transform:"rotate(-30,"+( x+bw/2)+","+(mt+ch+16)+")"},lbl);
+    svg.appendChild(t);
+    if(values[i]>0) svg.appendChild(el("text",{x:x+bw/2,y:y-4,"text-anchor":"middle","font-size":"10","fill":TXT},String(values[i])));
+  }
+  c.appendChild(svg);
+}
+
+function linechart(id,labels,values,clr){
+  var c=clear(id), W=c.clientWidth||520, H=c.clientHeight||280;
+  var ml=46,mr=16,mt=20,mb=70,cw=W-ml-mr,ch=H-mt-mb,n=labels.length;
+  var maxV=Math.max.apply(null,values)*1.1||1;
+  function tx(i){return ml+i/(n-1)*cw;}
+  function ty(v){return mt+ch-v/maxV*ch;}
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H});
+  for(var i=0;i<=4;i++){var y=mt+ch-i/4*ch;svg.appendChild(el("line",{x1:ml,y1:y,x2:ml+cw,y2:y,stroke:BORD,"stroke-width":"1"}));svg.appendChild(el("text",{x:ml-4,y:y+4,"text-anchor":"end","font-size":"10","fill":"#999"},String(Math.round(maxV*i/4))));}
+  var pts=values.map(function(v,i){return tx(i)+","+ty(v);}).join(" ");
+  svg.appendChild(el("polygon",{points:ml+","+(mt+ch)+" "+pts+" "+tx(n-1)+","+(mt+ch),fill:clr,opacity:"0.12"}));
+  svg.appendChild(el("polyline",{points:pts,fill:"none",stroke:clr,"stroke-width":"2"}));
+  for(var i=0;i<n;i++){
+    svg.appendChild(el("circle",{cx:tx(i),cy:ty(values[i]),r:"3",fill:clr}));
+    if(i%5===0){
+      var lbl=labels[i]; if(lbl.length>8)lbl=lbl.slice(0,7)+"…";
+      svg.appendChild(el("text",{x:tx(i),y:mt+ch+14,"text-anchor":"middle","font-size":"9","fill":TXT,transform:"rotate(-45,"+tx(i)+","+(mt+ch+14)+")"},lbl));
+    }
+  }
+  c.appendChild(svg);
+}
+
+function donut(id,data){
+  var c=clear(id), W=c.clientWidth||340, H=c.clientHeight||280;
+  var cx=Math.min(W*0.38,130), cy=H/2;
+  var r=Math.min(cx-4,cy-14)*0.9, ri=r*0.52;
+  var lx=cx*2+14, ly=H/2-(data.length*22)/2;
+  var total=0; for(var i=0;i<data.length;i++) total+=data[i].v;
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H});
+  var angle=-Math.PI/2;
+  for(var i=0;i<data.length;i++){
+    var sweep=data[i].v/total*2*Math.PI;
+    var a1=angle, a2=angle+sweep;
+    var x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);
+    var x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    var xi=cx+ri*Math.cos(a1),yi=cy+ri*Math.sin(a1);
+    var xe=cx+ri*Math.cos(a2),ye=cy+ri*Math.sin(a2);
+    var lf=sweep>Math.PI?1:0;
+    var d="M "+xi+" "+yi+" L "+x1+" "+y1+" A "+r+" "+r+" 0 "+lf+" 1 "+x2+" "+y2+" L "+xe+" "+ye+" A "+ri+" "+ri+" 0 "+lf+" 0 "+xi+" "+yi+" Z";
+    svg.appendChild(el("path",{d:d,fill:P[i%P.length]}));
+    var ma=a1+sweep/2;
+    if(sweep>0.18){
+      var lmx=cx+(r+ri)/2*Math.cos(ma), lmy=cy+(r+ri)/2*Math.sin(ma);
+      svg.appendChild(el("text",{x:lmx,y:lmy,"text-anchor":"middle","font-size":"10","fill":"#fff","font-weight":"600"},Math.round(data[i].v/total*100)+"%"));
+    }
+    angle=a2;
+    svg.appendChild(el("rect",{x:lx,y:ly+i*22,width:11,height:11,fill:P[i%P.length],rx:"2"}));
+    svg.appendChild(el("text",{x:lx+15,y:ly+i*22+10,"font-size":"11","fill":TXT},data[i].n+" ("+data[i].v.toLocaleString()+")"));
+  }
+  c.appendChild(svg);
+}
+
+function stackedBar(id,cats,series){
+  var c=clear(id), W=c.clientWidth||700, H=c.clientHeight||340;
+  var ml=46,mr=10,mt=20,mb=90,cw=W-ml-mr,ch=H-mt-mb,n=cats.length;
+  var bw=Math.min(80,Math.max(14,cw/n*0.6));
+  var gap=n>1?(cw-bw*n)/(n-1):0;
+  var totals=cats.map(function(_,i){return series.reduce(function(s,sr){return s+(sr.d[i]||0);},0);});
+  var maxV=Math.max.apply(null,totals)*1.08||1;
+  var svg=el("svg",{width:W,height:H,viewBox:"0 0 "+W+" "+H});
+  for(var i=0;i<=4;i++){var y=mt+ch-i/4*ch;svg.appendChild(el("line",{x1:ml,y1:y,x2:ml+cw,y2:y,stroke:BORD,"stroke-width":"1"}));svg.appendChild(el("text",{x:ml-4,y:y+4,"text-anchor":"end","font-size":"10","fill":"#999"},String(Math.round(maxV*i/4))));}
+  for(var ci=0;ci<n;ci++){
+    var x=ml+ci*(bw+gap); var yOff=0;
+    for(var si=0;si<series.length;si++){
+      var v=series[si].d[ci]||0; var bh=v/maxV*ch;
+      var y=mt+ch-yOff-bh;
+      svg.appendChild(el("rect",{x:x,y:y,width:bw,height:Math.max(0.5,bh),fill:P[si%P.length],rx:"1"}));
+      yOff+=bh;
+    }
+    var lbl=cats[ci]; if(lbl.length>13)lbl=lbl.slice(0,12)+"…";
+    svg.appendChild(el("text",{x:x+bw/2,y:mt+ch+16,"text-anchor":"middle","font-size":"10","fill":TXT,transform:"rotate(-30,"+(x+bw/2)+","+(mt+ch+16)+")"},lbl));
+  }
+  // legend (bottom)
+  var perRow=Math.floor(cw/90)||1;
+  for(var si=0;si<series.length;si++){
+    var lx=ml+(si%perRow)*90, lrow=Math.floor(si/perRow);
+    var ly2=mt+ch+mb-30+lrow*14;
+    svg.appendChild(el("rect",{x:lx,y:ly2,width:10,height:10,fill:P[si%P.length],rx:"2"}));
+    svg.appendChild(el("text",{x:lx+13,y:ly2+9,"font-size":"9","fill":TXT},series[si].n));
+  }
+  c.appendChild(svg);
+}
+
+// ════════════════════════════════════
+// POPULATE TABLES
+// ════════════════════════════════════
+function fillTables(){
+  // Book table
+  var bt=document.getElementById("book-tbl");
+  D.book_tbl.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td><b>"+r[3]+"</b></td><td>"+r[4]+"</td><td>"+r[5]+"</td><td>"+r[6]+"</td><td>"+r[7]+"</td>";
+    bt.appendChild(tr);
+  });
+  // Fine table
+  var ft=document.getElementById("fine-tbl");
+  D.fine_tbl.forEach(function(r){
+    var sc=r[2]==="Lost"?"b-lost":r[2]==="Overdue"?"b-ov":"b-ret";
+    var pc=r[7]==="Yes"?"b-yes":"b-no";
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td><span class='badge "+sc+"'>"+r[2]+"</span></td><td>"+r[3]+"</td><td>"+r[4]+"</td><td>"+r[5]+"</td><td><b>$"+r[6].toFixed(2)+"</b></td><td><span class='badge "+pc+"'>"+r[7]+"</span></td>";
+    ft.appendChild(tr);
+  });
+  // Branch table
+  var brT=document.getElementById("branch-tbl");
+  D.br_perf.forEach(function(r){
+    var tr=document.createElement("tr");
+    tr.innerHTML="<td>"+r[0]+"</td><td><b>"+r[1]+"</b></td><td>"+r[2]+"</td><td>"+r[3]+"</td><td>$"+r[4].toFixed(2)+"</td><td>"+r[5]+"</td><td>"+r[6]+"</td>";
+    brT.appendChild(tr);
+  });
+}
+
+// ════════════════════════════════════
+// RENDER ALL CHARTS
+// ════════════════════════════════════
+function renderAll(){
+  // Overview
+  donut("c-loan-donut",D.loan_status);
+  linechart("c-monthly",D.monthly_lbl,D.monthly_val,"#00A6A6");
+  hbar("c-branch",D.branch_lbl,D.branch_val,"#1F4E79");
+  vbar("c-genre",D.genre_lbl,D.genre_val,P);
+  donut("c-channel",D.channel);
+  // Book Popularity
+  hbar("c-top10",D.top10_lbl,D.top10_val,"#00A6A6",200);
+  hbar("c-top-auth",D.auth_lbl,D.auth_val,"#1F4E79",180);
+  vbar("c-genre-pop",D.genre_lbl,D.genre_val,P);
+  hbar("c-bot10",D.bot10_lbl,D.bot10_val,"#A5A5A5",200);
+  hbar("c-renewals",D.ren_lbl,D.ren_val,"#8064A2",200);
+  // Trends
+  linechart("c-trend-m",D.monthly_lbl,D.monthly_val,"#00A6A6");
+  vbar("c-trend-y",D.yearly_lbl,D.yearly_val,"#1F4E79");
+  vbar("c-weekday",D.weekday_lbl,D.weekday_val,"#5B9BD5");
+  donut("c-channel2",D.channel);
+  // Fines
+  vbar("c-status-bar",["Returned","Overdue","Lost","Checked Out"],[1429,36,19,16],["#1F4E79","#ED7D31","#C00000","#5B9BD5"]);
+  vbar("c-ov-branch",D.ov_br_lbl,D.ov_br_val,"#ED7D31");
+  vbar("c-fine-m",D.fine_m_lbl,D.fine_m_val,"#8064A2",{mb:70});
+  donut("c-fine-paid",D.fine_paid);
+  vbar("c-ov-hist",D.ov_hist_lbl,D.ov_hist_val,"#00A6A6");
+  // Branch
+  vbar("c-br-borrow",D.branch_lbl,D.branch_val,"#1F4E79");
+  vbar("c-br-fines",D.br_perf.map(function(r){return r[0].split(" ")[0];}),D.br_perf.map(function(r){return r[4];}),"#ED7D31");
+  var gSeries=D.gs_genres.map(function(g){return{n:g,d:D.gs_data[g]};});
+  stackedBar("c-genre-stack",D.gs_br,gSeries);
+  var sSeries=D.ss_st.map(function(s){return{n:s,d:D.ss_data[s]};});
+  stackedBar("c-status-stack",D.ss_br,sSeries);
+  // Members
+  vbar("c-tier-bar",D.tier_lbl,D.tier_val,P);
+  vbar("c-age",D.age_lbl,D.age_val,"#00A6A6");
+  vbar("c-rating",D.rating_lbl,D.rating_val,"#1F4E79");
+  donut("c-tier-donut",D.tier_donut);
+  vbar("c-gender",D.gender_lbl,D.gender_val,["#1F4E79","#00A6A6","#8064A2"]);
+}
+
+// ════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════
+document.querySelectorAll(".nav-btn").forEach(function(btn){
+  btn.addEventListener("click",function(){
+    document.querySelectorAll(".nav-btn").forEach(function(b){b.classList.remove("active");});
+    document.querySelectorAll(".page").forEach(function(p){p.classList.remove("active");});
+    btn.classList.add("active");
+    document.getElementById(btn.dataset.page).classList.add("active");
+  });
+});
+
+// ════════════════════════════════════
+// INIT
+// ════════════════════════════════════
+fillTables();
+renderAll();
+</script>
+</body>
+</html>
