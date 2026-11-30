@@ -1,0 +1,100 @@
+-- LIBRARY DATA ANALYTICS: DAX MEASURES
+-- Table name: Circulation_Data
+-- In Power BI: Modeling > New measure. Add each measure separately.
+
+Total Book Borrowings =
+COUNTROWS(Circulation_Data)
+
+Unique Books =
+DISTINCTCOUNT(Circulation_Data[ISBN])
+
+Unique Authors =
+DISTINCTCOUNT(Circulation_Data[Author])
+
+Unique Members =
+DISTINCTCOUNT(Circulation_Data[Member_ID])
+
+Unique Book Copies in Transactions =
+DISTINCTCOUNT(Circulation_Data[Book_Copy_ID])
+
+Currently Checked Out =
+CALCULATE(
+    COUNTROWS(Circulation_Data),
+    Circulation_Data[Loan_Status] = "Checked Out"
+)
+
+Returned Books =
+CALCULATE(
+    COUNTROWS(Circulation_Data),
+    Circulation_Data[Loan_Status] = "Returned"
+)
+
+Overdue Transactions =
+CALCULATE(
+    COUNTROWS(Circulation_Data),
+    Circulation_Data[Loan_Status] = "Overdue"
+)
+
+Lost Transactions =
+CALCULATE(
+    COUNTROWS(Circulation_Data),
+    Circulation_Data[Loan_Status] = "Lost"
+)
+
+Total Fine Amount =
+SUM(Circulation_Data[Fine_Amount_USD])
+
+Unpaid Fine Amount =
+CALCULATE(
+    SUM(Circulation_Data[Fine_Amount_USD]),
+    Circulation_Data[Fine_Paid] = "No"
+)
+
+Paid Fine Amount =
+CALCULATE(
+    SUM(Circulation_Data[Fine_Amount_USD]),
+    Circulation_Data[Fine_Paid] = "Yes"
+)
+
+Average Days Borrowed =
+AVERAGE(Circulation_Data[Days_Borrowed])
+
+Average Member Rating =
+AVERAGE(Circulation_Data[Member_Rating_1_to_5])
+
+Total Renewals =
+SUM(Circulation_Data[Renewals_Count])
+
+Borrowings Per Copy in Current Filter =
+DIVIDE(
+    [Total Book Borrowings],
+    [Unique Book Copies in Transactions]
+)
+
+-- Use this measure in a chart with Book_Title on the category axis.
+-- It evaluates separately for each book because of the visual filter context.
+Borrowings Per Book Copy =
+DIVIDE(
+    [Total Book Borrowings],
+    DISTINCTCOUNT(Circulation_Data[Book_Copy_ID])
+)
+
+-- Optional calculated column for age bands (Modeling > New column).
+Member Age Group =
+SWITCH(
+    TRUE(),
+    Circulation_Data[Member_Age] < 18, "Under 18",
+    Circulation_Data[Member_Age] <= 25, "18-25",
+    Circulation_Data[Member_Age] <= 35, "26-35",
+    Circulation_Data[Member_Age] <= 50, "36-50",
+    "51+"
+)
+
+-- Optional calculated column for month label (Modeling > New column).
+Checkout Month =
+FORMAT(Circulation_Data[Checkout_Date], "MMM yyyy")
+
+-- Optional calculated column for month sort key.
+Checkout Month Sort =
+YEAR(Circulation_Data[Checkout_Date]) * 100
+    + MONTH(Circulation_Data[Checkout_Date])

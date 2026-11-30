@@ -1,0 +1,55 @@
+{
+  "name": "Library Analytics - Blue Teal",
+  "dataColors": [
+    "#1F4E79",
+    "#00A6A6",
+    "#5B9BD5",
+    "#70AD47",
+    "#ED7D31",
+    "#8064A2",
+    "#A5A5A5"
+  ],
+  "background": "#F5F7FA",
+  "foreground": "#243447",
+  "tableAccent": "#00A6A6",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontFamily": "Aptos",
+            "fontSize": 12,
+            "fontColor": {
+              "solid": {
+                "color": "#243447"
+              }
+            }
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": {
+              "solid": {
+                "color": "#E2E8F0"
+              }
+            },
+            "radius": 6
+          }
+        ]
+      }
+    }
+  }
+}
